@@ -1,4 +1,5 @@
 #include "Dispatcher.h"
+
 #include <iostream>
 
 Dispatcher::Dispatcher(
@@ -27,35 +28,51 @@ bool Dispatcher::attemptDispatch(Incident& incident) {
         fleet.getAvailableSuitableVehicles(incident);
 
     if (candidates.empty()) {
-        incident.markAsPending();
 
-        history.recordEvent(
-            incident.getID(),
-            EventType::INCIDENT_PENDING,
-            "No suitable and available vehicle"
-        );
+        // Only a QUEUED incident can transition to PENDING.
+        // A PENDING incident stays PENDING during repeated retries.
+        if (incident.getStatus() == Status::QUEUED) {
+
+            incident.markAsPending();
+
+            history.recordEvent(
+                incident.getID(),
+                EventType::INCIDENT_PENDING,
+                "No suitable and available vehicle"
+            );
+        }
 
         return false;
     }
 
     ResponseVehicle* selected =
-        policy->selectVehicle(candidates, incident);
+        policy->selectVehicle(
+            candidates,
+            incident
+        );
 
     if (selected == nullptr) {
-        incident.markAsPending();
 
-        history.recordEvent(
-            incident.getID(),
-            EventType::INCIDENT_PENDING,
-            "Dispatch policy did not select a vehicle"
-        );
+        if (incident.getStatus() == Status::QUEUED) {
+
+            incident.markAsPending();
+
+            history.recordEvent(
+                incident.getID(),
+                EventType::INCIDENT_PENDING,
+                "Dispatch policy did not select a vehicle"
+            );
+        }
 
         return false;
     }
 
     selected->dispatch();
 
-    incident.assignVehicle(selected->getCallsign());
+    incident.assignVehicle(
+        selected->getCallsign()
+    );
+
     incident.markAsDispatched();
 
     history.recordEvent(
@@ -65,6 +82,18 @@ bool Dispatcher::attemptDispatch(Incident& incident) {
     );
 
     return true;
+}
+
+bool Dispatcher::dispatchNextQueued() {
+
+    Incident* incident =
+        queue.dequeue();
+
+    if (incident == nullptr) {
+        return false;
+    }
+
+    return attemptDispatch(*incident);
 }
 
 bool Dispatcher::resolveIncident(int incidentID) {
@@ -90,27 +119,27 @@ bool Dispatcher::resolveIncident(int incidentID) {
         return false;
     }
 
-   vehicle->arriveOnScene();
+    vehicle->arriveOnScene();
 
-incident->markAsIn_Progress();
+    incident->markAsIn_Progress();
 
-history.recordEvent(
-    incident->getID(),
-    EventType::INCIDENT_IN_PROGRESS,
-    "Incident response in progress"
-);
+    history.recordEvent(
+        incident->getID(),
+        EventType::INCIDENT_IN_PROGRESS,
+        "Incident response in progress"
+    );
 
-incident->markAsResolved();
+    incident->markAsResolved();
 
-history.recordEvent(
-    incident->getID(),
-    EventType::INCIDENT_RESOLVED,
-    "Incident resolved"
-);
+    history.recordEvent(
+        incident->getID(),
+        EventType::INCIDENT_RESOLVED,
+        "Incident resolved"
+    );
 
-vehicle->becomeAvailable();
+    vehicle->becomeAvailable();
 
-retryPendingIncidents();
+    retryPendingIncidents();
 
     return true;
 }
@@ -126,17 +155,20 @@ void Dispatcher::retryPendingIncidents() {
             continue;
         }
 
-        std::cout << "Retrying pending incident "
-                  << incident->getID()
-                  << '\n';
+        std::cout
+            << "Retrying pending incident "
+            << incident->getID()
+            << '\n';
 
         bool dispatched =
             attemptDispatch(*incident);
 
         if (dispatched) {
-            std::cout << "Pending incident "
-                      << incident->getID()
-                      << " dispatched successfully.\n";
+
+            std::cout
+                << "Pending incident "
+                << incident->getID()
+                << " dispatched successfully.\n";
         }
     }
 }

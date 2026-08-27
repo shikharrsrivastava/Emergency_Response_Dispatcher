@@ -115,12 +115,11 @@ void AdminPortal::viewIncidents() {
 
 void AdminPortal::triageIncident() {
 
-    int incidentID;
-
     std::cout << "\n--- Triage Incident ---\n";
+
     std::cout << "Enter Incident ID: ";
 
-    incidentID = readInteger();
+    int incidentID = readInteger();
 
     Incident* incident =
         incidentManager.findIncident(
@@ -128,7 +127,21 @@ void AdminPortal::triageIncident() {
         );
 
     if (incident == nullptr) {
-        std::cout << "Incident not found.\n";
+
+        std::cout
+            << "Incident not found.\n";
+
+        return;
+    }
+
+    // A triage operation is valid only for
+    // a completely untriaged incident.
+    if (incident->getStatus() != Status::UNTRIAGED) {
+
+        std::cout
+            << "Unable to triage incident: "
+               "incident must be UNTRIAGED.\n";
+
         return;
     }
 
@@ -162,7 +175,9 @@ void AdminPortal::triageIncident() {
             break;
 
         default:
-            std::cout << "Invalid priority.\n";
+            std::cout
+                << "Invalid priority.\n";
+
             return;
     }
 
@@ -194,14 +209,15 @@ void AdminPortal::triageIncident() {
     }
 }
 
-void AdminPortal::dispatchIncident() {
+void AdminPortal::dispatchIncidentById() {
 
-    int incidentID;
+    std::cout
+        << "\n--- Dispatch Incident by ID ---\n";
 
-    std::cout << "\n--- Dispatch Incident ---\n";
-    std::cout << "Enter Incident ID: ";
+    std::cout
+        << "Enter Incident ID: ";
 
-    incidentID = readInteger();
+    int incidentID = readInteger();
 
     Incident* incident =
         incidentManager.findIncident(
@@ -209,7 +225,10 @@ void AdminPortal::dispatchIncident() {
         );
 
     if (incident == nullptr) {
-        std::cout << "Incident not found.\n";
+
+        std::cout
+            << "Incident not found.\n";
+
         return;
     }
 
@@ -249,8 +268,7 @@ void AdminPortal::dispatchIncident() {
             << '\n';
     }
 }
-
-void AdminPortal::dispatchNextQueuedIncident() {
+void AdminPortal::dispatchNextQueued() {
 
     std::cout
         << "\n--- Dispatch Next Queued Incident ---\n";
@@ -258,24 +276,26 @@ void AdminPortal::dispatchNextQueuedIncident() {
     try {
 
         bool success =
-            dispatcher.dispatchNextQueuedIncident();
+            dispatcher.dispatchNextQueued();
 
-        if (!success) {
+        if (success) {
 
             std::cout
-                << "Unable to dispatch the next queued incident.\n";
+                << "Next queued incident dispatched successfully.\n";
 
-            return;
+        } else {
+
+            std::cout
+                << "Unable to dispatch the next queued incident "
+                   "(queue empty or no suitable vehicle - "
+                   "incident may now be PENDING).\n";
         }
-
-        std::cout
-            << "Next queued incident dispatched successfully.\n";
 
     }
     catch (const std::exception& e) {
 
         std::cout
-            << "Unable to dispatch queued incident: "
+            << "Unable to dispatch the next queued incident: "
             << e.what()
             << '\n';
     }
@@ -283,13 +303,17 @@ void AdminPortal::dispatchNextQueuedIncident() {
 
 void AdminPortal::viewFleet() {
 
-    std::cout << "\n--- Fleet ---\n";
+    std::cout
+        << "\n--- Fleet ---\n";
 
     const auto& vehicles =
         fleet.getVehicles();
 
     if (vehicles.empty()) {
-        std::cout << "No vehicles in fleet.\n";
+
+        std::cout
+            << "No vehicles in fleet.\n";
+
         return;
     }
 
@@ -381,15 +405,13 @@ void AdminPortal::changePolicy() {
 
 void AdminPortal::resolveIncident() {
 
-    int incidentID;
-
     std::cout
         << "\n--- Resolve Incident ---\n";
 
     std::cout
         << "Enter Incident ID: ";
 
-    incidentID = readInteger();
+    int incidentID = readInteger();
 
     try {
 
@@ -476,11 +498,11 @@ void AdminPortal::run() {
                 break;
 
             case 3:
-                dispatchIncident();
+                dispatchIncidentById();
                 break;
 
             case 4:
-                dispatchNextQueuedIncident();
+                dispatchNextQueued();
                 break;
 
             case 5:

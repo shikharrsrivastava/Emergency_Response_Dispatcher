@@ -1,25 +1,36 @@
 #include "ResponseVehicle.h"
 #include "InvalidTransitionException.h"
 
-ResponseVehicle::ResponseVehicle(std::string callsign, Zone zone)
-    : callsign(callsign), zone(zone) {
+ResponseVehicle::ResponseVehicle(
+    std::string callsign,
+    Zone zone
+)
+    : callsign(callsign),
+      zone(zone) {
+}
+
+std::string ResponseVehicle::getCapabilityField() const {
+    return "0";
 }
 
 void ResponseVehicle::dispatch() {
 
     if (status != VehicleStatus::AVAILABLE) {
+
         throw InvalidTransitionException(
             "Vehicle must be AVAILABLE before dispatch."
         );
     }
 
     status = VehicleStatus::DISPATCHED;
+
     ++timesDispatched;
 }
 
 void ResponseVehicle::arriveOnScene() {
 
     if (status != VehicleStatus::DISPATCHED) {
+
         throw InvalidTransitionException(
             "Vehicle must be DISPATCHED before arriving on scene."
         );
@@ -44,6 +55,7 @@ void ResponseVehicle::becomeAvailable() {
 void ResponseVehicle::sendToMaintenance() {
 
     if (status != VehicleStatus::AVAILABLE) {
+
         throw InvalidTransitionException(
             "Vehicle must be AVAILABLE before entering MAINTENANCE."
         );

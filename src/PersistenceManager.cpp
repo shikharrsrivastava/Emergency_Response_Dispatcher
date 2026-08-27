@@ -1,6 +1,7 @@
 #include "PersistenceManager.h"
-#include "FireTruck.h"
+
 #include "Ambulance.h"
+#include "FireTruck.h"
 #include "PoliceVehicle.h"
 
 #include <fstream>
@@ -59,7 +60,8 @@ void PersistenceManager::loadEventHistory(
         std::getline(stream, eventTypeString, '|');
         std::getline(stream, details);
 
-        int incidentId = std::stoi(incidentIdString);
+        int incidentId =
+            std::stoi(incidentIdString);
 
         int eventTypeValue =
             std::stoi(eventTypeString);
@@ -86,7 +88,9 @@ void PersistenceManager::loadEventHistory(
         }
     }
 
-    history.setNextEventId(largestEventNumber + 1);
+    history.setNextEventId(
+        largestEventNumber + 1
+    );
 }
 
 void PersistenceManager::saveIncidents(
@@ -100,7 +104,8 @@ void PersistenceManager::saveIncidents(
         return;
     }
 
-    for (const auto& incident : incidentManager.getIncidents()) {
+    for (const auto& incident :
+         incidentManager.getIncidents()) {
 
         file << incident->getID() << '|'
              << static_cast<int>(incident->getType()) << '|'
@@ -144,21 +149,33 @@ void PersistenceManager::loadIncidents(
         std::getline(stream, description, '|');
         std::getline(stream, priorityString, '|');
         std::getline(stream, statusString, '|');
-        std::getline(stream, assignedVehicleCallsign);
+        std::getline(
+            stream,
+            assignedVehicleCallsign
+        );
 
-        int id = std::stoi(idString);
+        int id =
+            std::stoi(idString);
 
         Type type =
-            static_cast<Type>(std::stoi(typeString));
+            static_cast<Type>(
+                std::stoi(typeString)
+            );
 
         Zone zone =
-            static_cast<Zone>(std::stoi(zoneString));
+            static_cast<Zone>(
+                std::stoi(zoneString)
+            );
 
         Priority priority =
-            static_cast<Priority>(std::stoi(priorityString));
+            static_cast<Priority>(
+                std::stoi(priorityString)
+            );
 
         Status status =
-            static_cast<Status>(std::stoi(statusString));
+            static_cast<Status>(
+                std::stoi(statusString)
+            );
 
         incidentManager.loadIncident(
             id,
@@ -183,29 +200,20 @@ void PersistenceManager::saveVehicles(
         return;
     }
 
-    for (const auto& vehicle : fleet.getVehicles()) {
+    for (const auto& vehicle :
+         fleet.getVehicles()) {
 
         file << vehicle->categoryName() << '|'
              << vehicle->getCallsign() << '|'
-             << static_cast<int>(vehicle->getZone()) << '|'
-             << static_cast<int>(vehicle->getStatus()) << '|'
-             << vehicle->getTimesDispatched() << '|';
-
-        if (const Ambulance* ambulance =
-                dynamic_cast<const Ambulance*>(vehicle.get())) {
-
-            file << ambulance->hasAdvancedLifeSupport();
-
-        } else if (const FireTruck* fireTruck =
-                       dynamic_cast<const FireTruck*>(vehicle.get())) {
-
-            file << fireTruck->isHazmatEquipped();
-
-        } else {
-            file << "0";
-        }
-
-        file << '\n';
+             << static_cast<int>(
+                    vehicle->getZone()
+                ) << '|'
+             << static_cast<int>(
+                    vehicle->getStatus()
+                ) << '|'
+             << vehicle->getTimesDispatched() << '|'
+             << vehicle->getCapabilityField()
+             << '\n';
     }
 }
 
@@ -237,11 +245,20 @@ void PersistenceManager::loadVehicles(
         std::getline(stream, callsign, '|');
         std::getline(stream, zoneString, '|');
         std::getline(stream, statusString, '|');
-        std::getline(stream, timesDispatchedString, '|');
-        std::getline(stream, capabilityString);
+        std::getline(
+            stream,
+            timesDispatchedString,
+            '|'
+        );
+        std::getline(
+            stream,
+            capabilityString
+        );
 
         Zone zone =
-            static_cast<Zone>(std::stoi(zoneString));
+            static_cast<Zone>(
+                std::stoi(zoneString)
+            );
 
         VehicleStatus status =
             static_cast<VehicleStatus>(
@@ -258,26 +275,29 @@ void PersistenceManager::loadVehicles(
 
         if (category == "Ambulance") {
 
-            vehicle = std::make_unique<Ambulance>(
-                callsign,
-                zone,
-                capability
-            );
+            vehicle =
+                std::make_unique<Ambulance>(
+                    callsign,
+                    zone,
+                    capability
+                );
 
         } else if (category == "Fire Truck") {
 
-            vehicle = std::make_unique<FireTruck>(
-                callsign,
-                zone,
-                capability
-            );
+            vehicle =
+                std::make_unique<FireTruck>(
+                    callsign,
+                    zone,
+                    capability
+                );
 
         } else if (category == "Police Vehicle") {
 
-            vehicle = std::make_unique<PoliceVehicle>(
-                callsign,
-                zone
-            );
+            vehicle =
+                std::make_unique<PoliceVehicle>(
+                    callsign,
+                    zone
+                );
         }
 
         if (vehicle == nullptr) {

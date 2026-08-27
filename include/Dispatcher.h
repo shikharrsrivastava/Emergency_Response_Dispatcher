@@ -3,10 +3,10 @@
 #include <memory>
 
 #include "DispatchPolicy.h"
+#include "EventHistory.h"
 #include "FleetManager.h"
 #include "IncidentManager.h"
 #include "IncidentQueue.h"
-#include "EventHistory.h"
 
 class Dispatcher {
 private:
@@ -26,9 +26,13 @@ public:
         EventHistory& history
     );
 
-    void setPolicy(std::unique_ptr<DispatchPolicy> newPolicy);
+    void setPolicy(
+        std::unique_ptr<DispatchPolicy> newPolicy
+    );
 
     bool attemptDispatch(Incident& incident);
+
+    bool dispatchNextQueued();
 
     bool resolveIncident(int incidentID);
 

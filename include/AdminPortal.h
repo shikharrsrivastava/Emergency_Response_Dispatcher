@@ -13,7 +13,8 @@ private:
 
     void viewIncidents();
     void triageIncident();
-    void dispatchIncident();
+    void dispatchIncidentById();
+    void dispatchNextQueued();
     void viewFleet();
     void changePolicy();
     void resolveIncident();
