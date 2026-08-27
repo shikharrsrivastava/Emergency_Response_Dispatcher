@@ -32,125 +32,138 @@ UserPortal::UserPortal(IncidentManager& incidentManager)
 
 void UserPortal::reportIncident() {
 
-    int typeChoice;
-    int zoneChoice;
     std::string description;
 
     std::cout << "\n--- Report Incident ---\n";
 
-    // -----------------------------
+
+    // --------------------------------
     // Select incident type
-    // -----------------------------
+    // --------------------------------
 
-    std::cout << "Select incident type:\n";
-    std::cout << "1. Medical\n";
-    std::cout << "2. Fire\n";
-    std::cout << "3. Accident\n";
-    std::cout << "4. Theft\n";
-    std::cout << "5. Hazmat\n";
-    std::cout << "6. Rescue\n";
-    std::cout << "Choice: ";
+    Type type;
 
-    typeChoice = readInteger();
+    while (true) {
 
-    // -----------------------------
+        std::cout << "\nSelect incident type:\n";
+        std::cout << "1. Medical\n";
+        std::cout << "2. Fire\n";
+        std::cout << "3. Accident\n";
+        std::cout << "4. Theft\n";
+        std::cout << "5. Hazmat\n";
+        std::cout << "6. Rescue\n";
+        std::cout << "Choice: ";
+
+        int typeChoice = readInteger();
+
+        switch (typeChoice) {
+
+            case 1:
+                type = Type::MEDICAL;
+                break;
+
+            case 2:
+                type = Type::FIRE;
+                break;
+
+            case 3:
+                type = Type::ACCIDENT;
+                break;
+
+            case 4:
+                type = Type::THEFT;
+                break;
+
+            case 5:
+                type = Type::HAZMAT;
+                break;
+
+            case 6:
+                type = Type::RESCUE;
+                break;
+
+            default:
+                std::cout
+                    << "Invalid incident type. "
+                       "Please try again.\n";
+                continue;
+        }
+
+        break;
+    }
+
+
+    // --------------------------------
     // Select zone
-    // -----------------------------
+    // --------------------------------
 
-    std::cout << "\nSelect zone:\n";
-    std::cout << "1. A\n";
-    std::cout << "2. B\n";
-    std::cout << "3. C\n";
-    std::cout << "4. D\n";
-    std::cout << "5. E\n";
-    std::cout << "Choice: ";
+    Zone zone;
 
-    zoneChoice = readInteger();
+    while (true) {
 
-    // Remove leftover newline before getline().
+        std::cout << "\nSelect zone:\n";
+        std::cout << "1. A\n";
+        std::cout << "2. B\n";
+        std::cout << "3. C\n";
+        std::cout << "4. D\n";
+        std::cout << "5. E\n";
+        std::cout << "Choice: ";
+
+        int zoneChoice = readInteger();
+
+        switch (zoneChoice) {
+
+            case 1:
+                zone = Zone::A;
+                break;
+
+            case 2:
+                zone = Zone::B;
+                break;
+
+            case 3:
+                zone = Zone::C;
+                break;
+
+            case 4:
+                zone = Zone::D;
+                break;
+
+            case 5:
+                zone = Zone::E;
+                break;
+
+            default:
+                std::cout
+                    << "Invalid zone. "
+                       "Please try again.\n";
+                continue;
+        }
+
+        break;
+    }
+
+
+    // --------------------------------
+    // Description
+    // --------------------------------
+
     std::cin.ignore(
         std::numeric_limits<std::streamsize>::max(),
         '\n'
     );
 
-    // -----------------------------
-    // Description
-    // -----------------------------
-
     std::cout << "Description: ";
-    std::getline(std::cin, description);
 
-    // -----------------------------
-    // Convert type choice
-    // -----------------------------
+    std::getline(
+        std::cin,
+        description
+    );
 
-    Type type;
 
-    switch (typeChoice) {
-        case 1:
-            type = Type::MEDICAL;
-            break;
-
-        case 2:
-            type = Type::FIRE;
-            break;
-
-        case 3:
-            type = Type::ACCIDENT;
-            break;
-
-        case 4:
-            type = Type::THEFT;
-            break;
-
-        case 5:
-            type = Type::HAZMAT;
-            break;
-
-        case 6:
-            type = Type::RESCUE;
-            break;
-
-        default:
-            std::cout << "Invalid incident type.\n";
-            return;
-    }
-
-    // -----------------------------
-    // Convert zone choice
-    // -----------------------------
-
-    Zone zone;
-
-    switch (zoneChoice) {
-        case 1:
-            zone = Zone::A;
-            break;
-
-        case 2:
-            zone = Zone::B;
-            break;
-
-        case 3:
-            zone = Zone::C;
-            break;
-
-        case 4:
-            zone = Zone::D;
-            break;
-
-        case 5:
-            zone = Zone::E;
-            break;
-
-        default:
-            std::cout << "Invalid zone.\n";
-            return;
-    }
-
-    // -----------------------------
+    // --------------------------------
     // Create incident
-    // -----------------------------
+    // --------------------------------
 
     Incident& incident =
         incidentManager.reportIncident(
@@ -159,7 +172,8 @@ void UserPortal::reportIncident() {
             description
         );
 
-    std::cout << "\nIncident reported successfully.\n";
+    std::cout
+        << "\nIncident reported successfully.\n";
 
     std::cout
         << "Your Incident ID: "
@@ -167,20 +181,25 @@ void UserPortal::reportIncident() {
         << '\n';
 }
 
+
 void UserPortal::trackIncident() {
 
-    int incidentID;
-
     std::cout << "\n--- Track Incident ---\n";
+
     std::cout << "Enter Incident ID: ";
 
-    incidentID = readInteger();
+    int incidentID = readInteger();
 
     Incident* incident =
-        incidentManager.findIncident(incidentID);
+        incidentManager.findIncident(
+            incidentID
+        );
 
     if (incident == nullptr) {
-        std::cout << "Incident not found.\n";
+
+        std::cout
+            << "Incident not found.\n";
+
         return;
     }
 
@@ -191,12 +210,16 @@ void UserPortal::trackIncident() {
 
     std::cout
         << "Type: "
-        << typeToString(incident->getType())
+        << typeToString(
+               incident->getType()
+           )
         << '\n';
 
     std::cout
         << "Zone: "
-        << zoneToString(incident->getLocation())
+        << zoneToString(
+               incident->getLocation()
+           )
         << '\n';
 
     std::cout
@@ -206,15 +229,23 @@ void UserPortal::trackIncident() {
 
     std::cout
         << "Priority: "
-        << priorityToString(incident->getPriority())
+        << priorityToString(
+               incident->getPriority()
+           )
         << '\n';
 
     std::cout
         << "Status: "
-        << statusToString(incident->getStatus())
+        << statusToString(
+               incident->getStatus()
+           )
         << '\n';
 
-    if (incident->getAssignedVehicleCallsign().empty()) {
+    if (
+        incident
+            ->getAssignedVehicleCallsign()
+            .empty()
+    ) {
 
         std::cout
             << "Assigned Vehicle: None\n";
@@ -223,38 +254,27 @@ void UserPortal::trackIncident() {
 
         std::cout
             << "Assigned Vehicle: "
-            << incident->getAssignedVehicleCallsign()
+            << incident
+                   ->getAssignedVehicleCallsign()
             << '\n';
     }
 }
+
 
 void UserPortal::run() {
 
     int choice;
 
     do {
-        std::cout
-            << "\n============================\n";
 
         std::cout
-            << "   EMERGENCY RESPONSE APP\n";
-
-        std::cout
-            << "        CUSTOMER PORTAL\n";
-
-        std::cout
-            << "============================\n";
-
-        std::cout
-            << "1. Report Incident\n";
-
-        std::cout
-            << "2. Track Incident\n";
-
-        std::cout
-            << "3. Exit\n";
-
-        std::cout
+            << "\n============================\n"
+            << "   EMERGENCY RESPONSE APP\n"
+            << "        CUSTOMER PORTAL\n"
+            << "============================\n"
+            << "1. Report Incident\n"
+            << "2. Track Incident\n"
+            << "3. Exit\n"
             << "Choice: ";
 
         choice = readInteger();

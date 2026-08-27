@@ -49,7 +49,7 @@ int main() {
 
 
     // --------------------------------
-    // Rebuild queue from loaded state
+    // Rebuild queue from loaded incidents
     // --------------------------------
 
     for (const auto& incident :
@@ -64,7 +64,8 @@ int main() {
 
 
     // --------------------------------
-    // Create default fleet if empty
+    // Create default fleet if none
+    // exists in persisted storage
     // --------------------------------
 
     if (fleet.getVehicles().empty()) {
@@ -95,7 +96,7 @@ int main() {
 
 
     // --------------------------------
-    // Dispatcher
+    // Create dispatcher
     // --------------------------------
 
     Dispatcher dispatcher(
@@ -141,12 +142,19 @@ int main() {
         switch (choice) {
 
             case 1: {
-                UserPortal portal(incidentManager);
+
+                UserPortal portal(
+                    incidentManager
+                );
+
                 portal.run();
+
                 break;
             }
 
+
             case 2: {
+
                 AdminPortal portal(
                     incidentManager,
                     fleet,
@@ -155,15 +163,21 @@ int main() {
                 );
 
                 portal.run();
+
                 break;
             }
 
+
             case 3:
+
                 std::cout
                     << "Exiting application...\n";
+
                 break;
 
+
             default:
+
                 std::cout
                     << "Invalid choice.\n";
         }
@@ -192,6 +206,7 @@ int main() {
 
     std::cout
         << "Application state saved.\n";
+
 
     return 0;
 }
