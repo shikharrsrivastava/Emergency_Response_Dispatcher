@@ -1,0 +1,19 @@
+# CMake build output
+build/
+
+# Compiled executables
+main
+dispatcher
+EmergencyResponseDispatcher
+
+# Object files
+*.o
+*.obj
+
+# Temporary / editor files
+tempCodeRunnerFile.cpp
+.DS_Store
+.vscode/
+
+# Runtime persistence data
+data/*.txt
