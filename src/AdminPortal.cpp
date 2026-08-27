@@ -62,12 +62,16 @@ void AdminPortal::viewIncidents() {
 
         std::cout
             << "Type: "
-            << typeToString(incident->getType())
+            << typeToString(
+                   incident->getType()
+               )
             << '\n';
 
         std::cout
             << "Zone: "
-            << zoneToString(incident->getLocation())
+            << zoneToString(
+                   incident->getLocation()
+               )
             << '\n';
 
         std::cout
@@ -77,21 +81,33 @@ void AdminPortal::viewIncidents() {
 
         std::cout
             << "Priority: "
-            << priorityToString(incident->getPriority())
+            << priorityToString(
+                   incident->getPriority()
+               )
             << '\n';
 
         std::cout
             << "Status: "
-            << statusToString(incident->getStatus())
+            << statusToString(
+                   incident->getStatus()
+               )
             << '\n';
 
-        if (incident->getAssignedVehicleCallsign().empty()) {
+        if (
+            incident
+                ->getAssignedVehicleCallsign()
+                .empty()
+        ) {
+
             std::cout
                 << "Assigned Vehicle: None\n";
+
         } else {
+
             std::cout
                 << "Assigned Vehicle: "
-                << incident->getAssignedVehicleCallsign()
+                << incident
+                       ->getAssignedVehicleCallsign()
                 << '\n';
         }
     }
@@ -107,7 +123,9 @@ void AdminPortal::triageIncident() {
     incidentID = readInteger();
 
     Incident* incident =
-        incidentManager.findIncident(incidentID);
+        incidentManager.findIncident(
+            incidentID
+        );
 
     if (incident == nullptr) {
         std::cout << "Incident not found.\n";
@@ -186,7 +204,9 @@ void AdminPortal::dispatchIncident() {
     incidentID = readInteger();
 
     Incident* incident =
-        incidentManager.findIncident(incidentID);
+        incidentManager.findIncident(
+            incidentID
+        );
 
     if (incident == nullptr) {
         std::cout << "Incident not found.\n";
@@ -196,7 +216,9 @@ void AdminPortal::dispatchIncident() {
     try {
 
         bool success =
-            dispatcher.attemptDispatch(*incident);
+            dispatcher.attemptDispatch(
+                *incident
+            );
 
         if (success) {
 
@@ -205,7 +227,8 @@ void AdminPortal::dispatchIncident() {
 
             std::cout
                 << "Assigned vehicle: "
-                << incident->getAssignedVehicleCallsign()
+                << incident
+                       ->getAssignedVehicleCallsign()
                 << '\n';
 
         } else {
@@ -222,6 +245,37 @@ void AdminPortal::dispatchIncident() {
 
         std::cout
             << "Unable to dispatch incident: "
+            << e.what()
+            << '\n';
+    }
+}
+
+void AdminPortal::dispatchNextQueuedIncident() {
+
+    std::cout
+        << "\n--- Dispatch Next Queued Incident ---\n";
+
+    try {
+
+        bool success =
+            dispatcher.dispatchNextQueuedIncident();
+
+        if (!success) {
+
+            std::cout
+                << "Unable to dispatch the next queued incident.\n";
+
+            return;
+        }
+
+        std::cout
+            << "Next queued incident dispatched successfully.\n";
+
+    }
+    catch (const std::exception& e) {
+
+        std::cout
+            << "Unable to dispatch queued incident: "
             << e.what()
             << '\n';
     }
@@ -253,7 +307,9 @@ void AdminPortal::viewFleet() {
 
         std::cout
             << "Zone: "
-            << zoneToString(vehicle->getZone())
+            << zoneToString(
+                   vehicle->getZone()
+               )
             << '\n';
 
         std::cout
@@ -272,7 +328,8 @@ void AdminPortal::viewFleet() {
 
 void AdminPortal::changePolicy() {
 
-    std::cout << "\n--- Change Dispatch Policy ---\n";
+    std::cout
+        << "\n--- Change Dispatch Policy ---\n";
 
     std::cout
         << "1. Nearest Available\n";
@@ -280,13 +337,15 @@ void AdminPortal::changePolicy() {
     std::cout
         << "2. Load Balanced\n";
 
-    std::cout << "Choice: ";
+    std::cout
+        << "Choice: ";
 
     int choice = readInteger();
 
     switch (choice) {
 
         case 1:
+
             dispatcher.setPolicy(
                 std::make_unique<
                     NearestAvailablePolicy
@@ -300,6 +359,7 @@ void AdminPortal::changePolicy() {
             break;
 
         case 2:
+
             dispatcher.setPolicy(
                 std::make_unique<
                     LoadBalancedPolicy
@@ -313,7 +373,9 @@ void AdminPortal::changePolicy() {
             break;
 
         default:
-            std::cout << "Invalid policy.\n";
+
+            std::cout
+                << "Invalid policy.\n";
     }
 }
 
@@ -321,8 +383,11 @@ void AdminPortal::resolveIncident() {
 
     int incidentID;
 
-    std::cout << "\n--- Resolve Incident ---\n";
-    std::cout << "Enter Incident ID: ";
+    std::cout
+        << "\n--- Resolve Incident ---\n";
+
+    std::cout
+        << "Enter Incident ID: ";
 
     incidentID = readInteger();
 
@@ -383,42 +448,19 @@ void AdminPortal::run() {
     do {
 
         std::cout
-            << "\n============================\n";
-
-        std::cout
-            << "   EMERGENCY RESPONSE APP\n";
-
-        std::cout
-            << "         ADMIN PORTAL\n";
-
-        std::cout
-            << "============================\n";
-
-        std::cout
-            << "1. View Incidents\n";
-
-        std::cout
-            << "2. Triage Incident\n";
-
-        std::cout
-            << "3. Dispatch Incident\n";
-
-        std::cout
-            << "4. View Fleet\n";
-
-        std::cout
-            << "5. Change Dispatch Policy\n";
-
-        std::cout
-            << "6. Resolve Incident\n";
-
-        std::cout
-            << "7. Retry Pending Incidents\n";
-
-        std::cout
-            << "8. Exit\n";
-
-        std::cout
+            << "\n============================\n"
+            << "   EMERGENCY RESPONSE APP\n"
+            << "         ADMIN PORTAL\n"
+            << "============================\n"
+            << "1. View Incidents\n"
+            << "2. Triage Incident\n"
+            << "3. Dispatch Incident by ID\n"
+            << "4. Dispatch Next Queued Incident\n"
+            << "5. View Fleet\n"
+            << "6. Change Dispatch Policy\n"
+            << "7. Resolve Incident\n"
+            << "8. Retry Pending Incidents\n"
+            << "9. Exit\n"
             << "Choice: ";
 
         choice = readInteger();
@@ -438,22 +480,26 @@ void AdminPortal::run() {
                 break;
 
             case 4:
-                viewFleet();
+                dispatchNextQueuedIncident();
                 break;
 
             case 5:
-                changePolicy();
+                viewFleet();
                 break;
 
             case 6:
-                resolveIncident();
+                changePolicy();
                 break;
 
             case 7:
-                retryPendingIncidents();
+                resolveIncident();
                 break;
 
             case 8:
+                retryPendingIncidents();
+                break;
+
+            case 9:
                 std::cout
                     << "Exiting admin portal...\n";
                 break;
@@ -463,5 +509,5 @@ void AdminPortal::run() {
                     << "Invalid choice.\n";
         }
 
-    } while (choice != 8);
+    } while (choice != 9);
 }
