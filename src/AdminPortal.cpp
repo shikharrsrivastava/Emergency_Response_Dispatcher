@@ -148,21 +148,32 @@ void AdminPortal::triageIncident() {
             return;
     }
 
-    incidentManager.assignPriority(
-        incidentID,
-        priority
-    );
+    try {
 
-    incidentManager.markIncidentAsQueued(
-        incidentID
-    );
+        incidentManager.assignPriority(
+            incidentID,
+            priority
+        );
 
-    queue.enqueue(incident);
+        incidentManager.markIncidentAsQueued(
+            incidentID
+        );
 
-    std::cout
-        << "Incident "
-        << incidentID
-        << " triaged and queued.\n";
+        queue.enqueue(incident);
+
+        std::cout
+            << "Incident "
+            << incidentID
+            << " triaged and queued.\n";
+
+    }
+    catch (const std::exception& e) {
+
+        std::cout
+            << "Unable to triage incident: "
+            << e.what()
+            << '\n';
+    }
 }
 
 void AdminPortal::dispatchIncident() {
@@ -182,26 +193,37 @@ void AdminPortal::dispatchIncident() {
         return;
     }
 
-    bool success =
-        dispatcher.attemptDispatch(*incident);
+    try {
 
-    if (success) {
+        bool success =
+            dispatcher.attemptDispatch(*incident);
+
+        if (success) {
+
+            std::cout
+                << "Incident dispatched successfully.\n";
+
+            std::cout
+                << "Assigned vehicle: "
+                << incident->getAssignedVehicleCallsign()
+                << '\n';
+
+        } else {
+
+            std::cout
+                << "No suitable available vehicle.\n";
+
+            std::cout
+                << "Incident is now PENDING.\n";
+        }
+
+    }
+    catch (const std::exception& e) {
 
         std::cout
-            << "Incident dispatched successfully.\n";
-
-        std::cout
-            << "Assigned vehicle: "
-            << incident->getAssignedVehicleCallsign()
+            << "Unable to dispatch incident: "
+            << e.what()
             << '\n';
-
-    } else {
-
-        std::cout
-            << "No suitable available vehicle.\n";
-
-        std::cout
-            << "Incident is now PENDING.\n";
     }
 }
 
@@ -304,18 +326,31 @@ void AdminPortal::resolveIncident() {
 
     incidentID = readInteger();
 
-    bool success =
-        dispatcher.resolveIncident(incidentID);
+    try {
 
-    if (success) {
+        bool success =
+            dispatcher.resolveIncident(
+                incidentID
+            );
+
+        if (success) {
+
+            std::cout
+                << "Incident resolved successfully.\n";
+
+        } else {
+
+            std::cout
+                << "Unable to resolve incident.\n";
+        }
+
+    }
+    catch (const std::exception& e) {
 
         std::cout
-            << "Incident resolved successfully.\n";
-
-    } else {
-
-        std::cout
-            << "Unable to resolve incident.\n";
+            << "Unable to resolve incident: "
+            << e.what()
+            << '\n';
     }
 }
 
@@ -324,10 +359,21 @@ void AdminPortal::retryPendingIncidents() {
     std::cout
         << "\n--- Retrying Pending Incidents ---\n";
 
-    dispatcher.retryPendingIncidents();
+    try {
 
-    std::cout
-        << "Pending incident retry completed.\n";
+        dispatcher.retryPendingIncidents();
+
+        std::cout
+            << "Pending incident retry completed.\n";
+
+    }
+    catch (const std::exception& e) {
+
+        std::cout
+            << "Unable to retry pending incidents: "
+            << e.what()
+            << '\n';
+    }
 }
 
 void AdminPortal::run() {
