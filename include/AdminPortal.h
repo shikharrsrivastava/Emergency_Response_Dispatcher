@@ -17,6 +17,7 @@ private:
     void dispatchNextQueued();
     void viewFleet();
     void changePolicy();
+    void manageFleet();
     void resolveIncident();
     void retryPendingIncidents();
 

@@ -13,6 +13,7 @@ int readInteger() {
     int value;
 
     while (!(std::cin >> value)) {
+
         std::cin.clear();
 
         std::cin.ignore(
@@ -49,7 +50,10 @@ void AdminPortal::viewIncidents() {
         incidentManager.getIncidents();
 
     if (incidents.empty()) {
-        std::cout << "No incidents found.\n";
+
+        std::cout
+            << "No incidents found.\n";
+
         return;
     }
 
@@ -115,9 +119,11 @@ void AdminPortal::viewIncidents() {
 
 void AdminPortal::triageIncident() {
 
-    std::cout << "\n--- Triage Incident ---\n";
+    std::cout
+        << "\n--- Triage Incident ---\n";
 
-    std::cout << "Enter Incident ID: ";
+    std::cout
+        << "Enter Incident ID: ";
 
     int incidentID = readInteger();
 
@@ -134,9 +140,10 @@ void AdminPortal::triageIncident() {
         return;
     }
 
-    // A triage operation is valid only for
-    // a completely untriaged incident.
-    if (incident->getStatus() != Status::UNTRIAGED) {
+    if (
+        incident->getStatus() !=
+        Status::UNTRIAGED
+    ) {
 
         std::cout
             << "Unable to triage incident: "
@@ -145,12 +152,13 @@ void AdminPortal::triageIncident() {
         return;
     }
 
-    std::cout << "\nSelect priority:\n";
-    std::cout << "1. Low\n";
-    std::cout << "2. Medium\n";
-    std::cout << "3. High\n";
-    std::cout << "4. Critical\n";
-    std::cout << "Choice: ";
+    std::cout
+        << "\nSelect priority:\n"
+        << "1. Low\n"
+        << "2. Medium\n"
+        << "3. High\n"
+        << "4. Critical\n"
+        << "Choice: ";
 
     int priorityChoice = readInteger();
 
@@ -177,7 +185,6 @@ void AdminPortal::triageIncident() {
         default:
             std::cout
                 << "Invalid priority.\n";
-
             return;
     }
 
@@ -268,6 +275,7 @@ void AdminPortal::dispatchIncidentById() {
             << '\n';
     }
 }
+
 void AdminPortal::dispatchNextQueued() {
 
     std::cout
@@ -356,12 +364,8 @@ void AdminPortal::changePolicy() {
         << "\n--- Change Dispatch Policy ---\n";
 
     std::cout
-        << "1. Nearest Available\n";
-
-    std::cout
-        << "2. Load Balanced\n";
-
-    std::cout
+        << "1. Nearest Available\n"
+        << "2. Load Balanced\n"
         << "Choice: ";
 
     int choice = readInteger();
@@ -403,6 +407,121 @@ void AdminPortal::changePolicy() {
     }
 }
 
+void AdminPortal::manageFleet() {
+
+    int choice;
+
+    do {
+
+        std::cout
+            << "\n--- Manage Fleet ---\n"
+            << "1. Send Vehicle to Maintenance\n"
+            << "2. Return Vehicle to Service\n"
+            << "3. Exit\n"
+            << "Choice: ";
+
+        choice = readInteger();
+
+        switch (choice) {
+
+            case 1: {
+
+                std::cout
+                    << "\nEnter vehicle callsign: ";
+
+                std::string callsign;
+
+                std::cin >> callsign;
+
+                ResponseVehicle* vehicle =
+                    fleet.findVehicle(callsign);
+
+                if (vehicle == nullptr) {
+
+                    std::cout
+                        << "Vehicle not found.\n";
+
+                    break;
+                }
+
+                try {
+
+                    vehicle->sendToMaintenance();
+
+                    std::cout
+                        << "Vehicle "
+                        << callsign
+                        << " sent to maintenance.\n";
+
+                }
+                catch (const std::exception& e) {
+
+                    std::cout
+                        << "Unable to send vehicle to maintenance: "
+                        << e.what()
+                        << '\n';
+                }
+
+                break;
+            }
+
+            case 2: {
+
+                std::cout
+                    << "\nEnter vehicle callsign: ";
+
+                std::string callsign;
+
+                std::cin >> callsign;
+
+                ResponseVehicle* vehicle =
+                    fleet.findVehicle(callsign);
+
+                if (vehicle == nullptr) {
+
+                    std::cout
+                        << "Vehicle not found.\n";
+
+                    break;
+                }
+
+                try {
+
+                    vehicle->returnToService();
+
+                    std::cout
+                        << "Vehicle "
+                        << callsign
+                        << " returned to service.\n";
+
+                }
+                catch (const std::exception& e) {
+
+                    std::cout
+                        << "Unable to return vehicle to service: "
+                        << e.what()
+                        << '\n';
+                }
+
+                break;
+            }
+
+            case 3:
+
+                std::cout
+                    << "Exiting fleet management...\n";
+
+                break;
+
+            default:
+
+                std::cout
+                    << "Invalid choice.\n";
+        }
+
+    } while (choice != 3);
+}
+
 void AdminPortal::resolveIncident() {
 
     std::cout
@@ -422,8 +541,10 @@ void AdminPortal::resolveIncident() {
 
         if (success) {
 
-            std::cout
-                << "Incident resolved successfully.\n";
+    std::cout
+        << "Incident "
+        << incidentID
+        << " resolved successfully.\n";
 
         } else {
 
@@ -480,9 +601,10 @@ void AdminPortal::run() {
             << "4. Dispatch Next Queued Incident\n"
             << "5. View Fleet\n"
             << "6. Change Dispatch Policy\n"
-            << "7. Resolve Incident\n"
-            << "8. Retry Pending Incidents\n"
-            << "9. Exit\n"
+            << "7. Manage Fleet\n"
+            << "8. Resolve Incident\n"
+            << "9. Retry Pending Incidents\n"
+            << "10. Exit\n"
             << "Choice: ";
 
         choice = readInteger();
@@ -514,14 +636,18 @@ void AdminPortal::run() {
                 break;
 
             case 7:
-                resolveIncident();
+                manageFleet();
                 break;
 
             case 8:
-                retryPendingIncidents();
+                resolveIncident();
                 break;
 
             case 9:
+                retryPendingIncidents();
+                break;
+
+            case 10:
                 std::cout
                     << "Exiting admin portal...\n";
                 break;
@@ -531,5 +657,5 @@ void AdminPortal::run() {
                     << "Invalid choice.\n";
         }
 
-    } while (choice != 9);
+    } while (choice != 10);
 }

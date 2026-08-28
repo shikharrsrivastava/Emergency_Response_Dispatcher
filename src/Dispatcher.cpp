@@ -1,6 +1,8 @@
 #include "Dispatcher.h"
 
+#include <algorithm>
 #include <iostream>
+#include <vector>
 
 Dispatcher::Dispatcher(
     std::unique_ptr<DispatchPolicy> policy,
@@ -29,8 +31,8 @@ bool Dispatcher::attemptDispatch(Incident& incident) {
 
     if (candidates.empty()) {
 
-        // Only a QUEUED incident can transition to PENDING.
-        // A PENDING incident stays PENDING during repeated retries.
+        // Only a QUEUED incident transitions to PENDING.
+        // If it is already PENDING, it simply stays PENDING.
         if (incident.getStatus() == Status::QUEUED) {
 
             incident.markAsPending();
@@ -149,15 +151,45 @@ void Dispatcher::retryPendingIncidents() {
     const auto& incidents =
         incidentManager.getIncidents();
 
+    std::vector<Incident*> pendingIncidents;
+
+    // Collect all pending incidents.
     for (const auto& incident : incidents) {
 
-        if (incident->getStatus() != Status::PENDING) {
-            continue;
+        if (incident->getStatus() == Status::PENDING) {
+            pendingIncidents.push_back(incident.get());
         }
+    }
+
+    // Highest priority first.
+    // stable_sort preserves the original order for incidents
+    // having the same priority.
+    std::stable_sort(
+        pendingIncidents.begin(),
+        pendingIncidents.end(),
+        [](const Incident* first,
+           const Incident* second) {
+
+            return static_cast<int>(
+                       first->getPriority()
+                   )
+                   >
+                   static_cast<int>(
+                       second->getPriority()
+                   );
+        }
+    );
+
+    // Retry pending incidents in priority order.
+    for (Incident* incident : pendingIncidents) {
 
         std::cout
             << "Retrying pending incident "
             << incident->getID()
+            << " | Priority: "
+            << priorityToString(
+                   incident->getPriority()
+               )
             << '\n';
 
         bool dispatched =

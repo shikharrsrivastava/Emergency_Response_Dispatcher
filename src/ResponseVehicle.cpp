@@ -45,7 +45,8 @@ void ResponseVehicle::becomeAvailable() {
         status != VehicleStatus::DISPATCHED) {
 
         throw InvalidTransitionException(
-            "Vehicle can only become AVAILABLE from DISPATCHED or ON_SCENE."
+            "Vehicle can only become AVAILABLE from "
+            "DISPATCHED or ON_SCENE."
         );
     }
 
@@ -64,17 +65,17 @@ void ResponseVehicle::sendToMaintenance() {
     status = VehicleStatus::MAINTENANCE;
 }
 
-void ResponseVehicle::retire() {
+void ResponseVehicle::returnToService() {
 
-    if (status != VehicleStatus::AVAILABLE &&
-        status != VehicleStatus::MAINTENANCE) {
+    if (status != VehicleStatus::MAINTENANCE) {
 
         throw InvalidTransitionException(
-            "Vehicle can only be RETIRED from AVAILABLE or MAINTENANCE."
+            "Vehicle must be in MAINTENANCE before "
+            "returning to service."
         );
     }
 
-    status = VehicleStatus::RETIRED;
+    status = VehicleStatus::AVAILABLE;
 }
 
 std::string ResponseVehicle::getCallsign() const {

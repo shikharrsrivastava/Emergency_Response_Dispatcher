@@ -14,7 +14,10 @@ protected:
     int timesDispatched = 0;
 
 public:
-    ResponseVehicle(std::string callsign, Zone zone);
+    ResponseVehicle(
+        std::string callsign,
+        Zone zone
+    );
 
     virtual bool isSuitableFor(
         const Incident& incident
@@ -22,15 +25,13 @@ public:
 
     virtual std::string categoryName() const = 0;
 
-    // Provides vehicle-specific data needed by persistence.
-    // Base implementation is "0" for vehicles with no special capability.
     virtual std::string getCapabilityField() const;
 
     void dispatch();
     void arriveOnScene();
     void becomeAvailable();
     void sendToMaintenance();
-    void retire();
+    void returnToService();
 
     std::string getCallsign() const;
     Zone getZone() const;

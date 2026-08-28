@@ -1,12 +1,12 @@
 #pragma once
-#include<string>
 
-enum class VehicleStatus{
+#include <string>
+
+enum class VehicleStatus {
     AVAILABLE,
     DISPATCHED,
     ON_SCENE,
-    MAINTENANCE,
-    RETIRED
+    MAINTENANCE
 };
 
-std::string VehicleStatusToString(VehicleStatus veh_status);
+std::string VehicleStatusToString(VehicleStatus status);
